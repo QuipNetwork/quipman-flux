@@ -26,7 +26,7 @@ One instance, four components. A move to another host starts every volume empty,
 | `bak/` | `:bak-<commit>` | The hourly dump and results copy, and the heartbeat after each good cycle. |
 | `osrm-bundle/` | a tarball | The OSRM tools of `osrm-backend:v26.10.0-debian` with the glibc they need: Orbit's image has an older one. `build.sh` makes it byte-for-byte from the pinned image. |
 
-Build from the repository root (`docker build -f db/Dockerfile .`). Tags never move: FluxOS re-checks every tag's digest every 6 hours and redeploys the whole app when it differs, even when the spec names a digest. Images are amd64 only.
+`scripts/build-images.sh` builds and checks the three images, and `PUSH=1` pushes them and prints their digests. `osrm-bundle/upload.sh <sha256>` uploads the bundle to this project's package registry, only if it matches the checksum the app pins. Tags never move: FluxOS re-checks every tag's digest every 6 hours and redeploys the whole app when it differs, even when the spec names a digest. Images are amd64 only.
 
 ## Operating
 
