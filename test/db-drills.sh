@@ -7,7 +7,8 @@
 #
 # usage: db-drills.sh   (on the rehearsal network; S3 settings from the environment:
 #   DRILL_S3_ENV = a file of QUIPMAN_* lines with a key that can read db/, and
-#   DRILL_STOP_S3 / DRILL_START_S3 = commands that take the store away and back, for the outage case)
+#   DRILL_STOP_S3 / DRILL_START_S3 = commands that take the store away and back, for the outage case,
+#   DRILL_EMPTY_BUCKET = a bucket or bucket/path the key can read that holds no dump)
 set -uo pipefail
 
 image=${DB_IMAGE:-quipman-flux/db:rehearsal}
@@ -60,12 +61,12 @@ refuses() { # name text-in-logs env...
 # 1-3: the bucket cannot be read, or holds nothing
 refuses "no key" "QUIPMAN_DB_S3 and QUIPMAN_BACKUP_PASSPHRASE must both be set" QUIPMAN_BACKUP_PASSPHRASE=x
 refuses "wrong key" "could not list db/" "${s3[@]}" QUIPMAN_DB_S3=wrong:key
-refuses "no dump" "db/ holds no dump" "${s3[@]}" QUIPMAN_S3_BUCKET=quipman-drill-empty
+refuses "no dump" "db/ holds no dump" "${s3[@]}" "QUIPMAN_S3_BUCKET=${DRILL_EMPTY_BUCKET:-quipman-drill-empty}"
 
 # 4: the escape hatch, on the volume the "no dump" case left
 rc=0
 docker rm -f tq-drill-db >/dev/null 2>&1
-start_db "${s3[@]}" QUIPMAN_S3_BUCKET=quipman-drill-empty ALLOW_EMPTY_RESTORE=1
+start_db "${s3[@]}" "QUIPMAN_S3_BUCKET=${DRILL_EMPTY_BUCKET:-quipman-drill-empty}" ALLOW_EMPTY_RESTORE=1
 wait_for 90 "starting with an empty database" || rc=1
 for _ in $(seq 60); do serving && break; sleep 1; done
 serving || rc=1
