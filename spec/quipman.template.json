@@ -1,0 +1,112 @@
+{
+  "version": 8,
+  "name": "quipman",
+  "description": "Travelling Quipman",
+  "owner": "12GPYvyYudAA4RxdU4ogNHZfYF64aQnaZV",
+  "instances": 1,
+  "staticip": false,
+  "expire": 88000,
+  "geolocation": [],
+  "contacts": [],
+  "nodes": [],
+  "compose": [
+    {
+      "name": "api",
+      "description": "API, built by Orbit from the production branch",
+      "repotag": "runonflux/orbit:latest",
+      "ports": [],
+      "containerPorts": [],
+      "domains": [],
+      "commands": [],
+      "repoauth": "",
+      "containerData": "/app|m:data:/quipman-data|m:page:/quipman-page",
+      "cpu": 3,
+      "ram": 15400,
+      "hdd": 120,
+      "environmentParameters": [
+        "GIT_REPO_URL=https://gitlab.com/quip.network/travelling-quipman.git",
+        "GIT_BRANCH=production",
+        "GIT_TOKEN=oauth2:<project access token, read_repository + read_api>",
+        "APP_PORT=8080",
+        "PROJECT_TYPE=python",
+        "POLLING_INTERVAL=60",
+        "DISABLE_BUILD_STATUS=true",
+        "INSTALL_COMMAND=bash deploy/flux/install.sh",
+        "RUN_COMMAND=exec bash deploy/flux/start.sh",
+        "QUIPMAN_PRODUCTION=true",
+        "QUIPMAN_USER_AGENT=travelling-quipman/1.0 (contact: <address>)",
+        "QUIPMAN_DATABASE_URL=postgresql://quipman:<db password>@fluxdb_quipman:5432/quipman",
+        "DWAVE_API_TOKEN=<token>",
+        "QUIPMAN_RESULTS_S3=<results/ read key>",
+        "QUIPMAN_ROADS_S3=<roads/ key>",
+        "QUIPMAN_BACKUP_PASSPHRASE=<passphrase>"
+      ]
+    },
+    {
+      "name": "web",
+      "description": "Page, /api proxy and per-visitor limits",
+      "repotag": "registry.gitlab.com/quip.network/quipman-flux:web-<commit>",
+      "ports": [
+        0
+      ],
+      "containerPorts": [
+        8080
+      ],
+      "domains": [
+        ""
+      ],
+      "commands": [],
+      "repoauth": "",
+      "containerData": "/tmp|c:0:page:/quipman-page",
+      "cpu": 0.2,
+      "ram": 500,
+      "hdd": 1,
+      "environmentParameters": [
+        "API_URL=http://fluxapi_quipman:8080"
+      ]
+    },
+    {
+      "name": "db",
+      "description": "PostGIS, restored from Storj on an empty volume",
+      "repotag": "registry.gitlab.com/quip.network/quipman-flux:db-<commit>",
+      "ports": [],
+      "containerPorts": [],
+      "domains": [],
+      "commands": [],
+      "repoauth": "",
+      "containerData": "/var/lib/postgresql",
+      "cpu": 0.6,
+      "ram": 2000,
+      "hdd": 30,
+      "environmentParameters": [
+        "POSTGRES_USER=quipman",
+        "POSTGRES_DB=quipman",
+        "POSTGRES_PASSWORD=<db password>",
+        "QUIPMAN_DB_S3=<db/ read key>",
+        "QUIPMAN_BACKUP_PASSPHRASE=<passphrase>",
+        "ALLOW_EMPTY_RESTORE=1"
+      ]
+    },
+    {
+      "name": "bak",
+      "description": "Hourly encrypted backups to Storj",
+      "repotag": "registry.gitlab.com/quip.network/quipman-flux:bak-<commit>",
+      "ports": [],
+      "containerPorts": [],
+      "domains": [],
+      "commands": [],
+      "repoauth": "",
+      "containerData": "/tmp|c:0:data:/apidata",
+      "cpu": 0.2,
+      "ram": 500,
+      "hdd": 8,
+      "environmentParameters": [
+        "QUIPMAN_DATABASE_URL=postgresql://quipman:<db password>@fluxdb_quipman:5432/quipman",
+        "QUIPMAN_DB_S3=<db/ read-write-delete key>",
+        "QUIPMAN_RESULTS_S3=<results/ key without delete>",
+        "QUIPMAN_BACKUP_PASSPHRASE=<passphrase>",
+        "QUIPMAN_HEARTBEAT_URL=<observe incoming request URL>"
+      ]
+    }
+  ]
+}

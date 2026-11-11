@@ -1,0 +1,40 @@
+# quipman-flux
+
+The Flux side of [Travelling Quipman](https://gitlab.com/quip.network/travelling-quipman): the images and spec for its Flux app, and the tools that rehearse it. The app itself, and the scripts Orbit runs (`deploy/flux/`), live in the app's repository.
+
+```
+Flux front door (TLS) -> web -> api (Orbit, `production` branch) -> db
+                                 bak: hourly backups to Storj
+```
+
+One instance, four components. A move to another host starts every volume empty, and the app comes back by itself:
+
+| Data | Comes back from | If it cannot |
+| --- | --- | --- |
+| Database (share links, QPU usage, places) | `db`: newest hourly dump in `db/` | Refuses to start, and retries with a wait that doubles up to 30 minutes |
+| Results | `api` start script: `results/`, which is only ever added to | Starts; retries at the next start |
+| Prepared road data | `api` start script: one archive per state in `roads/` | Starts and rebuilds it from Geofabrik |
+
+`db/` and `results/` are encrypted with rclone crypt; the passphrase is in the vault. `roads/` is public OSM data. The bucket is `quipman-backups`, and each component has its own Storj key, scoped to its prefix.
+
+## Images
+
+| Directory | Image | What it is |
+| --- | --- | --- |
+| `web/` | `:web-<commit>` | The app's nginx base. It serves the page and config that each API release writes to the `page` mount, and reloads when they change. |
+| `db/` | `:db-<commit>` | The app's PostGIS, restored from Storj on an empty volume. |
+| `bak/` | `:bak-<commit>` | The hourly dump and results copy, and the heartbeat after each good cycle. |
+| `osrm-bundle/` | a tarball | The OSRM tools of `osrm-backend:v26.10.0-debian` with the glibc they need: Orbit's image has an older one. `build.sh` makes it byte-for-byte from the pinned image. |
+
+Build from the repository root (`docker build -f db/Dockerfile .`). Tags never move: FluxOS re-checks every tag's digest every 6 hours and redeploys the whole app when it differs, even when the spec names a digest. Images are amd64 only.
+
+## Operating
+
+- **First deploy.** The spec has `ALLOW_EMPTY_RESTORE=1` on `db`, because there is no dump yet. Remove it once the first dump and every state's road data are in the bucket. That update can move the app, which is then its first real restore.
+- **db refuses to start.** Its log says why and when it tries again. Fix the bucket access and it recovers by itself. Only if the data is gone for good, set `ALLOW_EMPTY_RESTORE=1` for one start, then remove it.
+- **Spec.** `spec/quipman.template.json`, with every secret as a `<placeholder>`. A change to `hdd` or to the list of components empties every volume.
+
+## Tests
+
+- `test/db-drills.sh`: every way a restore can fail must refuse an empty database, keep refusing over restarts, and recover once the bucket is readable.
+- `rehearsal/stack.sh`: the whole app on this machine, with Orbit building from a local repository and MinIO, or a Storj rehearsal key, standing in for the bucket.
