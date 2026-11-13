@@ -1,0 +1,95 @@
+{
+  "version": 8,
+  "name": "quipman",
+  "description": "Travelling Quipman",
+  "owner": "12GPYvyYudAA4RxdU4ogNHZfYF64aQnaZV",
+  "instances": 1,
+  "staticip": false,
+  "expire": 88000,
+  "geolocation": [],
+  "contacts": [],
+  "nodes": [],
+  "compose": [
+    {
+      "name": "api",
+      "description": "API, built by Orbit from the production branch",
+      "repotag": "runonflux/orbit:latest",
+      "ports": [],
+      "containerPorts": [],
+      "domains": [],
+      "commands": [],
+      "repoauth": "",
+      "containerData": "/app|m:data:/quipman-data|m:page:/quipman-page",
+      "cpu": 3,
+      "ram": 20400,
+      "hdd": 120,
+      "environmentParameters": [
+        "GIT_BRANCH=production",
+        "APP_PORT=8080",
+        "PROJECT_TYPE=python",
+        "POLLING_INTERVAL=60",
+        "DISABLE_BUILD_STATUS=true",
+        "INSTALL_COMMAND=bash deploy/flux/install.sh",
+        "RUN_COMMAND=exec bash deploy/flux/start.sh",
+        "QUIPMAN_PRODUCTION=true",
+        "QUIPMAN_USER_AGENT=travelling-quipman/1.0 (contact: ops@quip.network)"
+      ]
+    },
+    {
+      "name": "web",
+      "description": "Page, /api proxy and per-visitor limits",
+      "repotag": "registry.gitlab.com/quip.network/quipman-flux:web-d515a8e@sha256:3b45e9ae5eb6a181de303eca82f98d6aee64a2df505835313464f1315f63736c",
+      "ports": [
+        37813
+      ],
+      "containerPorts": [
+        8080
+      ],
+      "domains": [
+        ""
+      ],
+      "commands": [],
+      "repoauth": "",
+      "containerData": "/tmp|c:0:page:/quipman-page",
+      "cpu": 0.2,
+      "ram": 500,
+      "hdd": 1,
+      "environmentParameters": [
+        "API_URL=http://fluxapi_quipman:8080"
+      ]
+    },
+    {
+      "name": "db",
+      "description": "PostGIS, restored from Storj on an empty volume",
+      "repotag": "registry.gitlab.com/quip.network/quipman-flux:db-d515a8e@sha256:17edf80c732a073ff20558db0b545d870c0e11ca10695d3a8a1e91738699f31a",
+      "ports": [],
+      "containerPorts": [],
+      "domains": [],
+      "commands": [],
+      "repoauth": "",
+      "containerData": "/var/lib/postgresql",
+      "cpu": 0.6,
+      "ram": 2000,
+      "hdd": 30,
+      "environmentParameters": [
+        "POSTGRES_USER=quipman",
+        "POSTGRES_DB=quipman"
+      ]
+    },
+    {
+      "name": "bak",
+      "description": "Hourly encrypted backups to Storj",
+      "repotag": "registry.gitlab.com/quip.network/quipman-flux:bak-d515a8e@sha256:a74fafcae96f153f0c38f2ddc399f1e1179cf5376bb2babfeeb1fcacddc9f566",
+      "ports": [],
+      "containerPorts": [],
+      "domains": [],
+      "commands": [],
+      "repoauth": "",
+      "containerData": "/tmp|c:0:data:/apidata",
+      "cpu": 0.2,
+      "ram": 500,
+      "hdd": 8,
+      "environmentParameters": []
+    }
+  ]
+}

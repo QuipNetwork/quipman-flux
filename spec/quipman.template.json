@@ -21,7 +21,7 @@
       "repoauth": "",
       "containerData": "/app|m:data:/quipman-data|m:page:/quipman-page",
       "cpu": 3,
-      "ram": 15400,
+      "ram": 20400,
       "hdd": 120,
       "environmentParameters": [
         "GIT_REPO_URL=https://gitlab.com/quip.network/travelling-quipman.git",

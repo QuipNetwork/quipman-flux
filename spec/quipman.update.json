@@ -1,0 +1,44 @@
+{
+  "name": "quipman",
+  "changes": [
+    {
+      "component": "api",
+      "set_env": {
+        "GIT_REPO_URL": "https://gitlab.com/quip.network/travelling-quipman.git"
+      },
+      "set_env_from_staged": [
+        "GIT_TOKEN",
+        "QUIPMAN_DATABASE_URL",
+        "QUIPMAN_RESULTS_S3",
+        "QUIPMAN_ROADS_S3",
+        "QUIPMAN_BACKUP_PASSPHRASE"
+      ]
+    },
+    {
+      "component": "db",
+      "set_env": {
+        "ALLOW_EMPTY_RESTORE": "1"
+      },
+      "set_env_from_staged": [
+        "POSTGRES_PASSWORD",
+        "QUIPMAN_DB_S3",
+        "QUIPMAN_BACKUP_PASSPHRASE"
+      ]
+    },
+    {
+      "component": "bak",
+      "set_env_from_staged": [
+        "QUIPMAN_DATABASE_URL",
+        "QUIPMAN_DB_S3",
+        "QUIPMAN_RESULTS_S3",
+        "QUIPMAN_BACKUP_PASSPHRASE",
+        "QUIPMAN_HEARTBEAT_URL"
+      ]
+    }
+  ],
+  "optional_staged": {
+    "api": [
+      "DWAVE_API_TOKEN"
+    ]
+  }
+}

@@ -30,7 +30,8 @@ One instance, four components. A move to another host starts every volume empty,
 
 ## Operating
 
-- **First deploy.** The spec has `ALLOW_EMPTY_RESTORE=1` on `db`, because there is no dump yet. Remove it once the first dump and every state's road data are in the bucket. That update can move the app, which is then its first real restore.
+- **First deploy, in two steps.** Register `spec/quipman.register.json`: no secrets, no `GIT_REPO_URL` and no `ALLOW_EMPTY_RESTORE`. Until the next step `api` and `db` refuse to start, so nothing is written to their volumes. Then one update adds everything in `spec/quipman.update.json`; the secrets come from values staged with `flux-arm stage`. Why not placeholders: Orbit saves its clone URL, token included, in `/app/config.json` on its first run and keeps it, and postgres keeps the password of its first initialisation. `scripts/register-specs.py` writes both files from the template.
+- **After the first deploy.** `ALLOW_EMPTY_RESTORE=1` is on `db` because there is no dump yet. Remove it once the first dump and every state's road data are in the bucket. That update can move the app, which is then its first real restore.
 - **db refuses to start.** Its log says why and when it tries again. Fix the bucket access and it recovers by itself. Only if the data is gone for good, set `ALLOW_EMPTY_RESTORE=1` for one start, then remove it.
 - **Spec.** `spec/quipman.template.json`, with every secret as a `<placeholder>`. A change to `hdd` or to the list of components empties every volume.
 
