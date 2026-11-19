@@ -5,6 +5,18 @@
 FROM nginxinc/nginx-unprivileged:1.30.6-alpine@sha256:f5116ed4606f3eb015dd4a8e28cb9b351476dc0ad4bc6e9f93b19cec130cdf03
 
 USER root
+# nginx 1.30.7 carries the 2026-11-18 security fixes, and no unprivileged 1.30.7 image exists yet.
+# Upgrade from nginx.org, whose signing key this base already trusts. The modules move with nginx
+# because each is built for one nginx version. The base's non-root nginx.conf is kept.
+RUN apk add --no-cache --repository https://nginx.org/packages/alpine/v3.24/main \
+      nginx=1.30.7-r1 \
+      nginx-module-geoip=1.30.7-r1 \
+      nginx-module-image-filter=1.30.7-r1 \
+      nginx-module-njs=1.30.7.1.0.2-r1 \
+      nginx-module-xslt=1.30.7-r1 \
+ && [ "$(nginx -v 2>&1)" = "nginx version: nginx/1.30.7" ] \
+ && grep -q '^pid  */tmp/nginx.pid;' /etc/nginx/nginx.conf \
+ && rm -f /etc/nginx/nginx.conf.apk-new /etc/nginx/conf.d/default.conf.apk-new
 RUN rm -rf /usr/share/nginx/html && ln -s /quipman-page/html /usr/share/nginx/html
 COPY --chmod=0755 entrypoint.sh /usr/local/bin/quipman-web
 USER 101
