@@ -69,7 +69,9 @@ start() {
         -v "$dir/vol/app:/app" -v "$dir/vol/data:/quipman-data" -v "$dir/vol/page:/quipman-page"
       ;;
     web)
-      run "fluxweb_$app" "$web_image" "API_URL=http://fluxapi_$app:8080" -- \
+      # The page asks for a login: rehearsal / rehearsal-only-password.
+      run "fluxweb_$app" "$web_image" "API_URL=http://fluxapi_$app:8080" \
+        "QUIPMAN_WEB_LOGIN=rehearsal:$(openssl passwd -6 -salt rehearsal rehearsal-only-password)" -- \
         --memory=256m -p 127.0.0.1:18080:8080 -v "$dir/vol/page:/quipman-page"
       ;;
     db)

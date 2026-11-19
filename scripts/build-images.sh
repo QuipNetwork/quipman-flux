@@ -37,7 +37,7 @@ check() { # tag role
   case $2 in
     web)
       [ "$entrypoint" = '["/usr/local/bin/quipman-web"]' ] && [ "$user" = 101 ] || return 1
-      test='[ "$(readlink /usr/share/nginx/html)" = /quipman-page/html ] && nginx -v'
+      test='[ "$(readlink /usr/share/nginx/html)" = /quipman-page/html ] && nginx -v && ! grep -q access_log /etc/nginx/nginx.conf && grep -q "^auth_basic " /etc/nginx/conf.d/00-quipman.conf && test -r /usr/local/lib/quipman-web/spool.awk && QUIPMAN_LOG_DIR=/tmp/check QUIPMAN_OTLP_ENDPOINT=http://localhost ONEUPTIME_TELEMETRY_KEY=check otelcol-k8s validate --config=/usr/local/lib/quipman-web/otelcol.yaml'
       ;;
     db)
       [ "$entrypoint" = '["/usr/local/bin/quipman-db-entrypoint"]' ] || return 1

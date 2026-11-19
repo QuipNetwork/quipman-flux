@@ -1,0 +1,55 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Ships the web component's log to observe.quip.network, which keeps logs for 30 days. Reads the spool that
+# the entrypoint writes; positions and the send queue are kept on the volume, so a restart neither repeats
+# nor drops lines. Exporter settings follow observe.quip.network/deploy/otelcol/node02.yaml.
+extensions:
+  file_storage:
+    directory: ${env:QUIPMAN_LOG_DIR}/otelcol
+    create_directory: true
+
+receivers:
+  file_log:
+    include:
+      - ${env:QUIPMAN_LOG_DIR}/web.log
+      - ${env:QUIPMAN_LOG_DIR}/web.log.1
+    start_at: beginning
+    storage: file_storage
+
+processors:
+  resource:
+    attributes:
+      - key: service.name
+        value: quipman-web
+        action: upsert
+  batch:
+    timeout: 10s
+    send_batch_size: 512
+    send_batch_max_size: 1024
+
+exporters:
+  otlp_http/oneuptime:
+    endpoint: ${env:QUIPMAN_OTLP_ENDPOINT}
+    headers:
+      x-oneuptime-token: ${env:ONEUPTIME_TELEMETRY_KEY}
+    compression: gzip
+    # Kept on disk and retried until observe is back. A refusal (a wrong key) is not retried.
+    retry_on_failure:
+      enabled: true
+      max_elapsed_time: 0
+    sending_queue:
+      enabled: true
+      storage: file_storage
+
+service:
+  extensions: [file_storage]
+  pipelines:
+    logs:
+      receivers: [file_log]
+      processors: [resource, batch]
+      exporters: [otlp_http/oneuptime]
+  telemetry:
+    logs:
+      level: warn
+    # No metrics endpoint: the web component's only port is nginx's.
+    metrics:
+      level: none
