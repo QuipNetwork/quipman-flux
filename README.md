@@ -40,5 +40,6 @@ One instance, four components. A move to another host starts every volume empty,
 ## Tests
 
 - `test/web-checks.sh <image> <travelling-quipman checkout> [ref ...]`: the login, the log's way to a local OTLP sink, its addresses, rotation, restarts and an outage of the sink, with the page and template of each ref and a stub API.
+- `test/api-logs-orbit.sh <web image> <travelling-quipman checkout> <otelcol-k8s tarball>`: the app's `deploy/flux/logs.sh` in the Orbit image, shipping `app.log` to a local sink once per line across Orbit's logrotate, a second start, a killed collector and a closed output pipe.
 - `test/db-drills.sh`: every way a restore can fail must refuse an empty database, keep refusing over restarts, and recover once the bucket is readable.
 - `rehearsal/stack.sh`: the whole app on this machine, with Orbit building from a local repository and MinIO, or a Storj rehearsal key, standing in for the bucket.

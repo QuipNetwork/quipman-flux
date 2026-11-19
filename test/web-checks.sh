@@ -78,6 +78,7 @@ page() {
   cp "$src/frontend/index.html" "$2/html/"
   [ ! -f "$src/frontend/data.html" ] || cp "$src/frontend/data.html" "$2/html/"
   [ ! -d "$src/frontend/fonts" ] || cp "$src/frontend/fonts/"* "$2/html/fonts/"
+  if [ -d "$src/frontend/vendor" ]; then mkdir -p "$2/html/vendor" && cp -R "$src/frontend/vendor/." "$2/html/vendor/"; fi
   cp "$src/frontend/default.conf.template" "$2/conf/"
   echo "test-$(git -C "$repo" rev-parse --short "$1")" >"$2/VERSION"
   chmod -R a+rX "$2"
