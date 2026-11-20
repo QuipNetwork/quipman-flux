@@ -39,7 +39,8 @@
         "DWAVE_API_TOKEN=<token>",
         "QUIPMAN_RESULTS_S3=<results/ read key>",
         "QUIPMAN_ROADS_S3=<roads/ key>",
-        "QUIPMAN_BACKUP_PASSPHRASE=<passphrase>"
+        "QUIPMAN_BACKUP_PASSPHRASE=<passphrase>",
+        "ONEUPTIME_TELEMETRY_KEY=<observe telemetry ingestion key>"
       ]
     },
     {
@@ -62,7 +63,9 @@
       "ram": 500,
       "hdd": 1,
       "environmentParameters": [
-        "API_URL=http://fluxapi_quipman:8080"
+        "API_URL=http://fluxapi_quipman:8080",
+        "QUIPMAN_WEB_LOGIN=<user:SHA-512 crypt hash, from scripts/web-login-line.sh>",
+        "ONEUPTIME_TELEMETRY_KEY=<observe telemetry ingestion key>"
       ]
     },
     {

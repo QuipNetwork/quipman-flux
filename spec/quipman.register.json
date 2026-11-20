@@ -38,7 +38,7 @@
     {
       "name": "web",
       "description": "Page, /api proxy and per-visitor limits",
-      "repotag": "registry.gitlab.com/quip.network/quipman-flux:web-d515a8e@sha256:3b45e9ae5eb6a181de303eca82f98d6aee64a2df505835313464f1315f63736c",
+      "repotag": "registry.gitlab.com/quip.network/quipman-flux:web-71e9dbb@sha256:f2b6c81b6e9c79aa39275814ba2ccb1c3b002775a1c68b0f1a0e50c097fa9b82",
       "ports": [
         37813
       ],
