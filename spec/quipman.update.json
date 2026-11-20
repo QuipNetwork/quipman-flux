@@ -11,7 +11,15 @@
         "QUIPMAN_DATABASE_URL",
         "QUIPMAN_RESULTS_S3",
         "QUIPMAN_ROADS_S3",
-        "QUIPMAN_BACKUP_PASSPHRASE"
+        "QUIPMAN_BACKUP_PASSPHRASE",
+        "ONEUPTIME_TELEMETRY_KEY"
+      ]
+    },
+    {
+      "component": "web",
+      "set_env_from_staged": [
+        "QUIPMAN_WEB_LOGIN",
+        "ONEUPTIME_TELEMETRY_KEY"
       ]
     },
     {
