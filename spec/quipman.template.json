@@ -24,7 +24,7 @@
       "ram": 20400,
       "hdd": 120,
       "environmentParameters": [
-        "GIT_REPO_URL=https://gitlab.com/quip.network/travelling-quipman.git",
+        "GIT_REPO_URL=https://github.com/QuipNetwork/travelling-quipman.git",
         "GIT_BRANCH=production",
         "GIT_TOKEN=oauth2:<project access token, read_repository + read_api>",
         "APP_PORT=8080",

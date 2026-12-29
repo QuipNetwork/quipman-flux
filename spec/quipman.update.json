@@ -4,7 +4,7 @@
     {
       "component": "api",
       "set_env": {
-        "GIT_REPO_URL": "https://gitlab.com/quip.network/travelling-quipman.git"
+        "GIT_REPO_URL": "https://github.com/QuipNetwork/travelling-quipman.git"
       },
       "set_env_from_staged": [
         "GIT_TOKEN",
