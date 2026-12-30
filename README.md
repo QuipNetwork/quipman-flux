@@ -1,6 +1,6 @@
 # quipman-flux
 
-The Flux side of [Travelling Quipman](https://gitlab.com/quip.network/travelling-quipman): the images and spec for its Flux app, and the tools that rehearse it. The app itself, and the scripts Orbit runs (`deploy/flux/`), live in the app's repository.
+The Flux side of [Travelling Quipman](https://github.com/QuipNetwork/travelling-quipman): the images and spec for its Flux app, and the tools that rehearse it. The app itself, and the scripts Orbit runs (`deploy/flux/`), live in the app's repository.
 
 ```
 Flux front door (TLS) -> web -> api (Orbit, `production` branch) -> db
